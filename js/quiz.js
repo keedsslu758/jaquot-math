@@ -10,17 +10,20 @@
   let memory = null;
   MM.store = {
     load() {
+      if (MM.account && MM.account.active()) return MM.account.data();
       if (memory) return memory;
       try { const d = JSON.parse(root.localStorage.getItem(KEY)); if (d && d.v === 1) { memory = d; return d; } } catch (e) { /* private mode etc. */ }
       memory = fresh(); return memory;
     },
     save() { try { root.localStorage.setItem(KEY, JSON.stringify(memory)); } catch (e) { /* ignore */ } },
-    reset() { memory = fresh(); MM.store.save(); },
+    reset() { if (MM.account && MM.account.active()) return MM.account.reset(); memory = fresh(); MM.store.save(); },
     record(item, correct) {                       // per-standard accuracy
+      if (MM.account && MM.account.active()) return MM.account.record({kind:"answer",standard:item.standard,correct});
       const d = MM.store.load(), s = d.standards[item.standard] || (d.standards[item.standard] = { right: 0, total: 0 });
       s.total++; if (correct) s.right++; MM.store.save();
     },
     finishRun(grade, strand, score, outOf) {
+      if (MM.account && MM.account.active()) return MM.account.record({kind:"round",grade,strand,score,out_of:outOf});
       const d = MM.store.load(), k = grade + '|' + strand, r = d.runs[k] || (d.runs[k] = { attempts: 0, best: 0, last: 0, outOf });
       r.attempts++; r.last = score; r.best = Math.max(r.best, score); r.outOf = outOf; MM.store.save();
     }

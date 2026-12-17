@@ -170,17 +170,19 @@
       h('h1', { 'data-focus': true, tabindex: '-1', text: 'My progress' }),
       h('p', { class: 'lead', text: 'The bars show how many answers were right for each OECS content standard. Standards marked “coming soon” do not have practice questions yet.' }),
       h('div', { class: 'pgrades' }, grades),
-      h('p', { class: 'hint' }, h('button', { class: 'btn small alt', type: 'button', text: 'Reset my progress', onclick: () => { if (confirm('Delete all saved progress on this device?')) { MM.store.reset(); route(); } } })));
+      h('p', { class: 'hint' }, h('button', { class: 'btn small alt', type: 'button', text: 'Reset my progress', onclick: () => { if (confirm('Delete all saved progress for the current account or guest?')) { Promise.resolve(MM.store.reset()).then(route).catch(e => alert(e.message)); } } })));
   }
 
   // ---------- router ----------
   function route() {
     const parts = (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (parts[0] === 'account') return show(MM.account.view(), 'My account');
     if (parts[0] === 'grade') return show(gradeView(parts[1]), 'Grade ' + parts[1]);
     if (parts[0] === 'play') return playView(parts[1], parts[2]);
     if (parts[0] === 'progress') return show(progressView(), 'My progress');
     return show(homeView());
   }
   window.addEventListener('hashchange', route);
+  window.addEventListener('mango-account', () => { if (!location.hash.startsWith('#/play/')) route(); else location.hash = '#/'; });
   route();
 })();
