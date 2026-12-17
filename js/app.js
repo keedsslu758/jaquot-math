@@ -39,7 +39,8 @@
   function homeView() {
     document.body.dataset.grade = '';
     return h('section', { class: 'screen' },
-      h('h1', { 'data-focus': true, tabindex: '-1', text: 'Let’s practise maths!' }),
+      h('h1', { 'data-focus': true, tabindex: '-1', text: 'Learn. Practise. Master. Soar!' }),
+      MM.enhance.home(),
       h('p', { class: 'lead', text: 'Pick your grade to begin. There are four kinds of maths to explore in every grade.' }),
       h('div', { class: 'grade-grid' }, MM.GRADES.map((g) =>
         h('a', { class: 'grade-btn', href: `#/grade/${g.id}`, 'aria-label': `${g.label}, age ${g.age}` },
@@ -68,12 +69,13 @@
   }
 
   // ---------- quiz ----------
-  function playView(gradeId, strandKey) {
+  function playView(gradeId, strandKey, mode) {
     const g = gradeInfo(gradeId);
     if (!g || !(strandKey === 'MIX' || MM.STRANDS[strandKey])) return show(homeView());
     document.body.dataset.grade = g.id;
     const stats = MM.store.load().standards;
-    const st = { questions: MM.makeQuiz(g.id, strandKey, QUIZ_LENGTH, Math.random, stats), i: 0, score: 0, missed: [], locked: false };
+    const daily = mode === 'daily'; const day = new Date().toISOString().slice(0,10); let seed = Array.from(day+g.id).reduce((a,c)=>Math.imul(a,31)+c.charCodeAt(0)|0,0); const random = daily ? ()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296 : Math.random;
+    const st = { questions: MM.makeQuiz(g.id, strandKey, daily?5:QUIZ_LENGTH, random, stats, daily?null:mode), i: 0, score: 0, missed: [], locked: false };
     const strandName = strandKey === 'MIX' ? 'Mixed practice' : MM.STRANDS[strandKey].name;
     const accent = strandKey === 'MIX' ? 'c-jacquot' : 'c-' + MM.STRANDS[strandKey].color;
     const root = h('section', { class: `screen quiz ${accent}` });
@@ -176,9 +178,10 @@
   // ---------- router ----------
   function route() {
     const parts = (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (['adventure','dashboard','learn','daily','subscription'].includes(parts[0])) return show(MM.enhance[parts[0]](), 'Jacquot Math');
     if (parts[0] === 'account') return show(MM.account.view(), 'My account');
     if (parts[0] === 'grade') return show(gradeView(parts[1]), 'Grade ' + parts[1]);
-    if (parts[0] === 'play') return playView(parts[1], parts[2]);
+    if (parts[0] === 'play') return playView(parts[1], parts[2], parts[3] ? decodeURIComponent(parts[3]) : null);
     if (parts[0] === 'progress') return show(progressView(), 'My progress');
     return show(homeView());
   }
