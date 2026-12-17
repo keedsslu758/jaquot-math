@@ -1,7 +1,7 @@
 # Project structure
 
 ```
-mango-maths/
+jaquot-math/
 ├── index.html                  App shell (loads the scripts below, in this order)
 ├── css/styles.css              All styling (large, friendly, mobile-first)
 ├── js/

@@ -1,9 +1,9 @@
-/* Mango Maths UI: home -> grade -> quiz -> results, plus a progress page. Hash-routed, no framework. */
+/* Jaquot Math UI: home -> grade -> quiz -> results, plus a progress page. Hash-routed, no framework. */
 (function () {
   'use strict';
   const MM = window.MM, app = document.getElementById('app');
   const QUIZ_LENGTH = 10;
-  const PRAISE = ['Great job! 🎉', 'Brilliant! ⭐', 'You got it! 🥭', 'Mango-tastic! 🌴', 'Super! 🌟', 'Well done! 👏'];
+  const PRAISE = ['Great job! 🎉', 'Brilliant! ⭐', 'You got it! 🦜', 'Jaquot-tastic! 🌴', 'Super! 🌟', 'Well done! 👏'];
 
   // ---------- tiny DOM helper ----------
   function h(tag, props, ...kids) {
@@ -31,7 +31,7 @@
   const gradeInfo = (id) => MM.GRADES.find((g) => g.id === String(id));
 
   function show(view, title) {
-    app.replaceChildren(view); document.title = (title ? title + ' – ' : '') + 'Mango Maths';
+    app.replaceChildren(view); document.title = (title ? title + ' – ' : '') + 'Jaquot Math';
     window.scrollTo(0, 0); const f = view.querySelector('[data-focus]'); (f || app).focus({ preventScroll: true });
   }
 
@@ -64,7 +64,7 @@
       h('p', { class: 'lead', text: 'Choose what to practise. Each round has 10 questions.' }),
       h('div', { class: 'strand-list' },
         MM.STRAND_ORDER.map((s) => card(s, MM.STRANDS[s].icon, MM.STRANDS[s].name, MM.STRANDS[s].blurb, 'c-' + MM.STRANDS[s].color)),
-        card('MIX', '🥭', 'Mixed practice', 'A bit of everything, picked for you.', 'c-mango')));
+        card('MIX', '🦜', 'Mixed practice', 'A bit of everything, picked for you.', 'c-jaquot')));
   }
 
   // ---------- quiz ----------
@@ -75,7 +75,7 @@
     const stats = MM.store.load().standards;
     const st = { questions: MM.makeQuiz(g.id, strandKey, QUIZ_LENGTH, Math.random, stats), i: 0, score: 0, missed: [], locked: false };
     const strandName = strandKey === 'MIX' ? 'Mixed practice' : MM.STRANDS[strandKey].name;
-    const accent = strandKey === 'MIX' ? 'c-mango' : 'c-' + MM.STRANDS[strandKey].color;
+    const accent = strandKey === 'MIX' ? 'c-jaquot' : 'c-' + MM.STRANDS[strandKey].color;
     const root = h('section', { class: `screen quiz ${accent}` });
     show(root, strandName);
 
@@ -97,7 +97,7 @@
         feedback, next);
       const bar = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': st.i, 'aria-label': 'Question progress' }, h('span', { style: `width:${(st.i / total) * 100}%` }));
       root.replaceChildren(
-        h('div', { class: 'qtop' }, h('a', { class: 'back', href: `#/grade/${g.id}`, text: '✕ Stop' }), h('span', { class: 'qcount', text: `Question ${st.i + 1} of ${total}` }), h('span', { class: 'score', text: `🥭 ${st.score}` })),
+        h('div', { class: 'qtop' }, h('a', { class: 'back', href: `#/grade/${g.id}`, text: '✕ Stop' }), h('span', { class: 'qcount', text: `Question ${st.i + 1} of ${total}` }), h('span', { class: 'score', text: `🦜 ${st.score}` })),
         bar, card);
       st.ui = { buttons, feedback, next, item };
       st.locked = false;
@@ -183,6 +183,6 @@
     return show(homeView());
   }
   window.addEventListener('hashchange', route);
-  window.addEventListener('mango-account', () => { if (!location.hash.startsWith('#/play/')) route(); else location.hash = '#/'; });
+  window.addEventListener('jaquot-account', () => { if (!location.hash.startsWith('#/play/')) route(); else location.hash = '#/'; });
   route();
 })();
