@@ -46,16 +46,16 @@
   }
 
   // strand: 'NS' | 'UM' | 'GT' | 'DH' | 'MIX'
-  MM.makeQuiz = function (grade, strand, n, rng, stats) {
+  MM.makeQuiz = function (grade, strand, n, rng, stats, generatorId) {
     n = n || 10; rng = rng || Math.random;
-    const all = MM.GENERATORS.filter((g) => g.grade === String(grade));
+    const all = MM.GENERATORS.filter((g) => g.grade === String(grade) && (!generatorId || g.id === generatorId));
     const strands = strand === 'MIX' ? shuffle(rng, MM.STRAND_ORDER.filter((s) => all.some((g) => g.strand === s))) : [strand];
     const out = [], seen = new Set(), used = {};
     let guard = 0;
     while (out.length < n && guard++ < n * 40) {
       const s = strands[out.length % strands.length], pool = all.filter((g) => g.strand === s);
       if (!pool.length) break;
-      const gen = weightedPick(rng, pool, stats, used), item = gen.make(rng), key = item.prompt + '|' + item.visual + '|' + item.choices.join(',');
+      const gen = weightedPick(rng, pool, stats, used), item = gen.make(rng), key = item.prompt + '|' + item.visual + '|' + item.choices.slice().sort().join(',');
       if (seen.has(key)) { used[gen.id] = (used[gen.id] || 0) + 0.5; continue; }
       seen.add(key); used[gen.id] = (used[gen.id] || 0) + 1;
       out.push(Object.assign({}, item, { gid: gen.id, standard: gen.standard, sub: gen.sub, strand: gen.strand, grade: gen.grade }));
