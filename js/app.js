@@ -1,0 +1,186 @@
+/* Mango Maths UI: home -> grade -> quiz -> results, plus a progress page. Hash-routed, no framework. */
+(function () {
+  'use strict';
+  const MM = window.MM, app = document.getElementById('app');
+  const QUIZ_LENGTH = 10;
+  const PRAISE = ['Great job! 🎉', 'Brilliant! ⭐', 'You got it! 🥭', 'Mango-tastic! 🌴', 'Super! 🌟', 'Well done! 👏'];
+
+  // ---------- tiny DOM helper ----------
+  function h(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'class') n.className = v; else if (k === 'html') n.innerHTML = v; else if (k === 'text') n.textContent = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(kid));
+    return n;
+  }
+  // Show "3/4" as a stacked fraction. Everything else stays plain text (so it is always safe).
+  function rich(node, str) {
+    node.textContent = '';
+    String(str).split(/(\d+\/\d+)/).forEach((part) => {
+      const m = part.match(/^(\d+)\/(\d+)$/);
+      if (m) node.append(h('span', { class: 'frac', role: 'text', 'aria-label': `${m[1]} over ${m[2]}` }, h('span', { class: 'n', text: m[1], 'aria-hidden': 'true' }), h('span', { class: 'd', text: m[2], 'aria-hidden': 'true' })));
+      else if (part) node.append(document.createTextNode(part));
+    });
+    return node;
+  }
+  const spoken = (s) => String(s).replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/\+/g, ' plus ')
+    .replace(/=/g, ' equals ').replace(/__/g, ' blank ').replace(/\$(\d[\d ]*)/g, (_, d) => d.replace(/ /g, '') + ' dollars').replace(/(\d+)¢/g, '$1 cents').replace(/\s+/g, ' ');
+  const stars = (n, of) => '★'.repeat(n) + '☆'.repeat((of || 3) - n);
+  const gradeInfo = (id) => MM.GRADES.find((g) => g.id === String(id));
+
+  function show(view, title) {
+    app.replaceChildren(view); document.title = (title ? title + ' – ' : '') + 'Mango Maths';
+    window.scrollTo(0, 0); const f = view.querySelector('[data-focus]'); (f || app).focus({ preventScroll: true });
+  }
+
+  // ---------- screens ----------
+  function homeView() {
+    document.body.dataset.grade = '';
+    return h('section', { class: 'screen' },
+      h('h1', { 'data-focus': true, tabindex: '-1', text: 'Let’s practise maths!' }),
+      h('p', { class: 'lead', text: 'Pick your grade to begin. There are four kinds of maths to explore in every grade.' }),
+      h('div', { class: 'grade-grid' }, MM.GRADES.map((g) =>
+        h('a', { class: 'grade-btn', href: `#/grade/${g.id}`, 'aria-label': `${g.label}, age ${g.age}` },
+          h('span', { class: 'gnum', text: g.short }), h('span', { class: 'gname', text: g.id === 'K' ? 'Kindergarten' : 'Grade ' + g.id }), h('span', { class: 'gage', text: `Age ${g.age}` })))),
+      h('p', { class: 'hint' }, 'Teachers and parents: see ', h('a', { href: '#/progress', text: 'My progress' }), ' to check which standards need more practice.'));
+  }
+
+  function gradeView(gradeId) {
+    const g = gradeInfo(gradeId); if (!g) return homeView();
+    document.body.dataset.grade = g.id;
+    const data = MM.store.load();
+    const card = (key, icon, name, blurb, cls) => {
+      const run = data.runs[`${g.id}|${key}`];
+      return h('a', { class: `strand-card ${cls}`, href: `#/play/${g.id}/${key}` },
+        h('span', { class: 'sicon', 'aria-hidden': 'true', text: icon }),
+        h('span', { class: 'sbody' }, h('strong', { text: name }), h('span', { text: blurb })),
+        h('span', { class: 'sbest' }, run ? h('span', { class: 'stars', 'aria-label': `Best score ${run.best} out of ${run.outOf}` }, stars(MM.starsFor(run.best, run.outOf)), h('small', { text: ` ${run.best}/${run.outOf}` })) : h('span', { class: 'go', text: 'Play ▶' })));
+    };
+    return h('section', { class: 'screen' },
+      h('a', { class: 'back', href: '#/', text: '← All grades' }),
+      h('h1', { 'data-focus': true, tabindex: '-1', text: `${g.id === 'K' ? 'Kindergarten' : 'Grade ' + g.id} · Age ${g.age}` }),
+      h('p', { class: 'lead', text: 'Choose what to practise. Each round has 10 questions.' }),
+      h('div', { class: 'strand-list' },
+        MM.STRAND_ORDER.map((s) => card(s, MM.STRANDS[s].icon, MM.STRANDS[s].name, MM.STRANDS[s].blurb, 'c-' + MM.STRANDS[s].color)),
+        card('MIX', '🥭', 'Mixed practice', 'A bit of everything, picked for you.', 'c-mango')));
+  }
+
+  // ---------- quiz ----------
+  function playView(gradeId, strandKey) {
+    const g = gradeInfo(gradeId);
+    if (!g || !(strandKey === 'MIX' || MM.STRANDS[strandKey])) return show(homeView());
+    document.body.dataset.grade = g.id;
+    const stats = MM.store.load().standards;
+    const st = { questions: MM.makeQuiz(g.id, strandKey, QUIZ_LENGTH, Math.random, stats), i: 0, score: 0, missed: [], locked: false };
+    const strandName = strandKey === 'MIX' ? 'Mixed practice' : MM.STRANDS[strandKey].name;
+    const accent = strandKey === 'MIX' ? 'c-mango' : 'c-' + MM.STRANDS[strandKey].color;
+    const root = h('section', { class: `screen quiz ${accent}` });
+    show(root, strandName);
+
+    function render() {
+      const item = st.questions[st.i], total = st.questions.length;
+      const prompt = rich(h('p', { class: 'prompt', 'data-focus': true, tabindex: '-1' }), item.prompt);
+      const feedback = h('div', { class: 'feedback', role: 'status', 'aria-live': 'polite' });
+      const next = h('button', { class: 'btn next', type: 'button', hidden: true, onclick: advance, text: st.i + 1 === total ? 'See my results ▶' : 'Next ▶' });
+      const buttons = item.choices.map((c, idx) => {
+        const label = rich(h('span', { class: 'txt' }), c);
+        return h('button', { class: 'choice', type: 'button', onclick: () => choose(idx) }, h('span', { class: 'key', 'aria-hidden': 'true', text: idx + 1 }), label);
+      });
+      const speak = 'speechSynthesis' in window ? h('button', { class: 'speak', type: 'button', 'aria-label': 'Read the question aloud', text: '🔊', onclick: () => {
+        const u = new SpeechSynthesisUtterance(spoken(item.prompt)); u.lang = 'en-GB'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } }) : null;
+      const card = h('div', { class: 'card q' },
+        h('div', { class: 'qhead' }, prompt, speak),
+        item.visual ? h('div', { class: 'visual', html: item.visual }) : null,
+        h('div', { class: `choices n${item.choices.length}`, role: 'group', 'aria-label': 'Answer choices' }, buttons),
+        feedback, next);
+      const bar = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': st.i, 'aria-label': 'Question progress' }, h('span', { style: `width:${(st.i / total) * 100}%` }));
+      root.replaceChildren(
+        h('div', { class: 'qtop' }, h('a', { class: 'back', href: `#/grade/${g.id}`, text: '✕ Stop' }), h('span', { class: 'qcount', text: `Question ${st.i + 1} of ${total}` }), h('span', { class: 'score', text: `🥭 ${st.score}` })),
+        bar, card);
+      st.ui = { buttons, feedback, next, item };
+      st.locked = false;
+      prompt.focus({ preventScroll: true });
+    }
+
+    function choose(idx) {
+      if (st.locked) return; st.locked = true;
+      const { buttons, feedback, next, item } = st.ui, ok = idx === item.answer;
+      MM.store.record(item, ok);
+      buttons.forEach((b, i) => { b.disabled = true; if (i === item.answer) b.classList.add('correct'); else if (i === idx) b.classList.add('wrong'); b.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); });
+      if (ok) { st.score++; feedback.className = 'feedback good'; feedback.textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
+      else {
+        st.missed.push(item); feedback.className = 'feedback oops'; feedback.textContent = '';
+        feedback.append(h('strong', {}, 'Not quite. The answer is ', rich(h('span'), item.choices[item.answer]), '.'));
+        if (item.explain) feedback.append(h('span', { class: 'why' }, rich(h('span'), item.explain)));
+      }
+      next.hidden = false; next.focus();
+    }
+    function advance() { if (st.i + 1 < st.questions.length) { st.i++; render(); } else finish(); }
+    function finish() {
+      MM.store.finishRun(g.id, strandKey, st.score, st.questions.length);
+      root.replaceChildren(resultsView(g, strandKey, st)); window.scrollTo(0, 0); root.querySelector('[data-focus]').focus({ preventScroll: true });
+    }
+    // number keys pick an answer, Enter / Space goes on
+    root.addEventListener('keydown', (e) => {
+      if (!st.ui || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!st.locked && /^[1-4]$/.test(e.key) && Number(e.key) <= st.ui.buttons.length) choose(Number(e.key) - 1);
+    });
+    render();
+    return null;
+  }
+
+  function resultsView(g, strandKey, st) {
+    const total = st.questions.length, n = MM.starsFor(st.score, total);
+    const msg = n === 3 ? 'Amazing work!' : n === 2 ? 'Great effort!' : n === 1 ? 'Good try! Keep going.' : 'Practice makes progress. Try again!';
+    return h('div', { class: 'results' },
+      h('h1', { 'data-focus': true, tabindex: '-1', text: msg }),
+      h('div', { class: 'bigstars', 'aria-label': `${n} out of 3 stars`, text: stars(n) }),
+      h('p', { class: 'lead', text: `You scored ${st.score} out of ${total}.` }),
+      h('div', { class: 'actions' },
+        h('a', { class: 'btn', href: `#/play/${g.id}/${strandKey}`, onclick: () => setTimeout(route, 0), text: '↻ Play again' }),
+        h('a', { class: 'btn alt', href: `#/grade/${g.id}`, text: 'Choose something else' })),
+      st.missed.length ? h('div', { class: 'card review' }, h('h2', { text: 'Let’s look at these again' }),
+        h('ul', {}, st.missed.map((m) => h('li', {}, rich(h('span', { class: 'rq' }), m.prompt), h('span', { class: 'ra' }, 'Answer: ', rich(h('b'), m.choices[m.answer])))))) : h('p', { class: 'hint', text: 'You answered every question correctly! 🌟' }));
+  }
+
+  // ---------- progress ----------
+  function progressView() {
+    document.body.dataset.grade = '';
+    const data = MM.store.load();
+    const acc = (c) => { const s = data.standards[c]; return s && s.total ? s : null; };
+    const grades = MM.GRADES.map((g) => {
+      const strandRows = MM.STRAND_ORDER.map((sc) => {
+        const codes = Object.keys(MM.STANDARDS).filter((c) => MM.STANDARDS[c].grade === g.id && MM.STANDARDS[c].strand === sc);
+        const practised = new Set(MM.GENERATORS.filter((x) => x.grade === g.id && x.strand === sc).map((x) => x.standard));
+        const run = data.runs[`${g.id}|${sc}`];
+        return h('details', { class: `pstrand c-${MM.STRANDS[sc].color}` },
+          h('summary', {}, h('span', { text: `${MM.STRANDS[sc].icon} ${MM.STRANDS[sc].name}` }), h('span', { class: 'pbest', text: run ? `Best ${run.best}/${run.outOf} · ${run.attempts} round${run.attempts > 1 ? 's' : ''}` : 'Not played yet' })),
+          h('ul', { class: 'standards' }, codes.map((c) => {
+            const a = acc(c), pct = a ? Math.round((a.right / a.total) * 100) : 0;
+            return h('li', {}, h('div', { class: 'scode', text: c.replace('MT.', '').replace('.CS.', ' · ') }), h('div', { class: 'stext', text: MM.STANDARDS[c].text }),
+              practised.has(c) ? h('div', { class: 'meter', role: 'img', 'aria-label': a ? `${pct}% correct from ${a.total} questions` : 'Not practised yet' }, h('span', { style: `width:${pct}%` }), h('em', { text: a ? `${pct}% (${a.total})` : 'not yet' })) : h('div', { class: 'meter na', text: 'coming soon' }));
+          })));
+      });
+      return h('details', { class: 'pgrade' }, h('summary', { text: g.id === 'K' ? 'Kindergarten' : 'Grade ' + g.id }), strandRows);
+    });
+    return h('section', { class: 'screen' },
+      h('a', { class: 'back', href: '#/', text: '← Home' }),
+      h('h1', { 'data-focus': true, tabindex: '-1', text: 'My progress' }),
+      h('p', { class: 'lead', text: 'The bars show how many answers were right for each OECS content standard. Standards marked “coming soon” do not have practice questions yet.' }),
+      h('div', { class: 'pgrades' }, grades),
+      h('p', { class: 'hint' }, h('button', { class: 'btn small alt', type: 'button', text: 'Reset my progress', onclick: () => { if (confirm('Delete all saved progress on this device?')) { MM.store.reset(); route(); } } })));
+  }
+
+  // ---------- router ----------
+  function route() {
+    const parts = (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (parts[0] === 'grade') return show(gradeView(parts[1]), 'Grade ' + parts[1]);
+    if (parts[0] === 'play') return playView(parts[1], parts[2]);
+    if (parts[0] === 'progress') return show(progressView(), 'My progress');
+    return show(homeView());
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();

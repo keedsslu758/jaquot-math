@@ -1,0 +1,13 @@
+{
+  "name": "mango-maths",
+  "version": "0.1.0",
+  "description": "Maths practice for ages 5-12, based on the OECS Primary Grades' Learning Standards (K-6).",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node tests/generators.test.js",
+    "coverage": "node tools/coverage.js",
+    "standards": "node tools/extract-standards.js path/to/OECS-Learning-Standards-Mathematics.txt js/standards.js"
+  },
+  "engines": { "node": ">=18" }
+}
