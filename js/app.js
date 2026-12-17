@@ -177,6 +177,9 @@
 
   // ---------- router ----------
   function route() {
+    const signedIn = MM.account.active();
+    document.querySelector('.top nav').hidden = !signedIn;
+    if (!signedIn) return show(MM.account.view(), 'Sign in');
     const parts = (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean);
     if (['adventure','dashboard','learn','daily','subscription'].includes(parts[0])) return show(MM.enhance[parts[0]](), 'Jacquot Math');
     if (parts[0] === 'account') return show(MM.account.view(), 'My account');
