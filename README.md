@@ -1,6 +1,6 @@
-# 🦜 Jaquot Math
+# 🦜 Jacquot Math
 
-Inspired by Saint Lucia’s national bird, the Jaquot (*Amazona versicolor*).
+Inspired by Saint Lucia’s national bird, the Jacquot (*Amazona versicolor*).
 
 Free maths practice for ages 5–12, built on the **OECS Primary Grades' Learning Standards: Mathematics** (Kindergarten to Grade 6).
 

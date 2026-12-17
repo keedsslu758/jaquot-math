@@ -1,9 +1,9 @@
-/* Jaquot Math UI: home -> grade -> quiz -> results, plus a progress page. Hash-routed, no framework. */
+/* Jacquot Math UI: home -> grade -> quiz -> results, plus a progress page. Hash-routed, no framework. */
 (function () {
   'use strict';
   const MM = window.MM, app = document.getElementById('app');
   const QUIZ_LENGTH = 10;
-  const PRAISE = ['Great job! 🎉', 'Brilliant! ⭐', 'You got it! 🦜', 'Jaquot-tastic! 🌴', 'Super! 🌟', 'Well done! 👏'];
+  const PRAISE = ['Great job! 🎉', 'Brilliant! ⭐', 'You got it! 🦜', 'Jacquot-tastic! 🌴', 'Super! 🌟', 'Well done! 👏'];
 
   // ---------- tiny DOM helper ----------
   function h(tag, props, ...kids) {
@@ -31,7 +31,7 @@
   const gradeInfo = (id) => MM.GRADES.find((g) => g.id === String(id));
 
   function show(view, title) {
-    app.replaceChildren(view); document.title = (title ? title + ' – ' : '') + 'Jaquot Math';
+    app.replaceChildren(view); document.title = (title ? title + ' – ' : '') + 'Jacquot Math';
     window.scrollTo(0, 0); const f = view.querySelector('[data-focus]'); (f || app).focus({ preventScroll: true });
   }
 
@@ -64,7 +64,7 @@
       h('p', { class: 'lead', text: 'Choose what to practise. Each round has 10 questions.' }),
       h('div', { class: 'strand-list' },
         MM.STRAND_ORDER.map((s) => card(s, MM.STRANDS[s].icon, MM.STRANDS[s].name, MM.STRANDS[s].blurb, 'c-' + MM.STRANDS[s].color)),
-        card('MIX', '🦜', 'Mixed practice', 'A bit of everything, picked for you.', 'c-jaquot')));
+        card('MIX', '🦜', 'Mixed practice', 'A bit of everything, picked for you.', 'c-jacquot')));
   }
 
   // ---------- quiz ----------
@@ -75,7 +75,7 @@
     const stats = MM.store.load().standards;
     const st = { questions: MM.makeQuiz(g.id, strandKey, QUIZ_LENGTH, Math.random, stats), i: 0, score: 0, missed: [], locked: false };
     const strandName = strandKey === 'MIX' ? 'Mixed practice' : MM.STRANDS[strandKey].name;
-    const accent = strandKey === 'MIX' ? 'c-jaquot' : 'c-' + MM.STRANDS[strandKey].color;
+    const accent = strandKey === 'MIX' ? 'c-jacquot' : 'c-' + MM.STRANDS[strandKey].color;
     const root = h('section', { class: `screen quiz ${accent}` });
     show(root, strandName);
 
@@ -183,6 +183,6 @@
     return show(homeView());
   }
   window.addEventListener('hashchange', route);
-  window.addEventListener('jaquot-account', () => { if (!location.hash.startsWith('#/play/')) route(); else location.hash = '#/'; });
+  window.addEventListener('jacquot-account', () => { if (!location.hash.startsWith('#/play/')) route(); else location.hash = '#/'; });
   route();
 })();

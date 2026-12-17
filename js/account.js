@@ -3,7 +3,7 @@
 const MM=window.MM, fresh=()=>({v:1,runs:{},standards:{}}), url='https://zcvrrmcaqyejcipuwawm.supabase.co', key='sb_publishable_cQGuX6h0v4-VlFzvLwYJYQ_SsKZwT6b';
 const client=window.supabase?.createClient(url,key);
 let user=null, data=fresh(), ready=false, busy=false, queue=Promise.resolve(), message='', generation=0;
-const notify=()=>window.dispatchEvent(new Event('jaquot-account'));
+const notify=()=>window.dispatchEvent(new Event('jacquot-account'));
 const status=()=>{const n=document.getElementById('account-status');if(n)n.textContent=message;};
 function apply(e){if(e.kind==='answer'){const s=data.standards[e.standard] ||= {right:0,total:0};s.total++;if(e.correct)s.right++;}else{const r=data.runs[e.grade+'|'+e.strand] ||= {attempts:0,best:0,last:0,outOf:e.out_of};r.attempts++;r.best=Math.max(r.best,e.score);r.last=e.score;r.outOf=e.out_of;}}
 async function load(u){const g=++generation;user=u;ready=false;data=fresh();if(u){let rows=[];for(let offset=0;;offset+=500){const {data:r,error}=await client.from('practice_events').select('*').eq('user_id',u.id).order('created_at').order('event_id').range(offset,offset+499);if(g!==generation)return;if(error){message='Could not load online progress. Please sign out and retry.';notify();return;}rows.push(...r);if(r.length<500)break;}rows.forEach(apply);ready=true;message='Online progress loaded.';}else{ready=true;message='Guest mode: progress stays on this device.';}notify();}

@@ -5,7 +5,8 @@
   const { shuffle } = MM.R;
 
   // ---------- progress storage (localStorage, with an in-memory fallback) ----------
-  const KEY = 'jaquotMath.v1';
+  const KEY = 'jacquotMath.v1';
+  try { if (!localStorage.getItem(KEY) && localStorage.getItem('jaquotMath.v1')) localStorage.setItem(KEY, localStorage.getItem('jaquotMath.v1')); } catch (_) {}
   try { if (!localStorage.getItem(KEY) && localStorage.getItem('mangoMaths.v1')) localStorage.setItem(KEY, localStorage.getItem('mangoMaths.v1')); } catch (_) {}
   const fresh = () => ({ v: 1, runs: {}, standards: {} });
   let memory = null;
