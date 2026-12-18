@@ -179,9 +179,11 @@
   function route() {
     const signedIn = MM.account.active();
     document.querySelector('.top nav').hidden = !signedIn;
+    document.getElementById('admin-link').hidden = !MM.account.isAdmin();
     if (!signedIn) return show(MM.account.view(), 'Sign in');
     const parts = (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean);
     if (['adventure','dashboard','learn','daily','subscription'].includes(parts[0])) return show(MM.enhance[parts[0]](), 'Jacquot Math');
+    if (parts[0] === 'admin' && MM.account.isAdmin()) return show(MM.admin.view(), 'Administrator');
     if (parts[0] === 'account') return show(MM.account.view(), 'My account');
     if (parts[0] === 'grade') return show(gradeView(parts[1]), 'Grade ' + parts[1]);
     if (parts[0] === 'play') return playView(parts[1], parts[2], parts[3] ? decodeURIComponent(parts[3]) : null);
