@@ -180,8 +180,10 @@
     const signedIn = MM.account.active();
     document.querySelector('.top nav').hidden = !signedIn;
     document.getElementById('admin-link').hidden = !MM.account.isAdmin();
+    if (MM.account.recovering()) return show(MM.account.view(), 'Reset password');
     if (!signedIn) return show(MM.account.view(), 'Sign in');
     const parts = (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (!MM.access.allowed() && !['account','admin'].includes(parts[0])) return show(MM.access.view(), 'Access status');
     if (['adventure','dashboard','learn','daily','subscription'].includes(parts[0])) return show(MM.enhance[parts[0]](), 'Jacquot Math');
     if (parts[0] === 'admin' && MM.account.isAdmin()) return show(MM.admin.view(), 'Administrator');
     if (parts[0] === 'account') return show(MM.account.view(), 'My account');
@@ -190,6 +192,7 @@
     if (parts[0] === 'progress') return show(progressView(), 'My progress');
     return show(homeView());
   }
+  window.addEventListener('jacquot-access', route);
   window.addEventListener('hashchange', route);
   window.addEventListener('jacquot-account', () => { if (!location.hash.startsWith('#/play/')) route(); else location.hash = '#/'; });
   route();
