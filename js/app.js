@@ -110,6 +110,7 @@
       if (st.locked) return; st.locked = true;
       const { buttons, feedback, next, item } = st.ui, ok = idx === item.answer;
       MM.store.record(item, ok);
+window.dispatchEvent(new CustomEvent("mq:avatar-react",{detail:{type:ok?"correct":"incorrect",source:"js/app.js"}}));
       buttons.forEach((b, i) => { b.disabled = true; if (i === item.answer) b.classList.add('correct'); else if (i === idx) b.classList.add('wrong'); b.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); });
       if (ok) { st.score++; feedback.className = 'feedback good'; feedback.textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
       else {
