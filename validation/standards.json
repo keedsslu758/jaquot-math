@@ -1,0 +1,570 @@
+{
+  "MT.K.CS.NS.1": {
+    "grade": "K",
+    "strand": "NS"
+  },
+  "MT.K.CS.NS.2": {
+    "grade": "K",
+    "strand": "NS"
+  },
+  "MT.K.CS.NS.3": {
+    "grade": "K",
+    "strand": "NS"
+  },
+  "MT.K.CS.NS.4": {
+    "grade": "K",
+    "strand": "NS"
+  },
+  "MT.K.CS.NS.5": {
+    "grade": "K",
+    "strand": "NS"
+  },
+  "MT.K.CS.NS.6": {
+    "grade": "K",
+    "strand": "NS"
+  },
+  "MT.K.CS.UM.1": {
+    "grade": "K",
+    "strand": "UM"
+  },
+  "MT.K.CS.UM.2": {
+    "grade": "K",
+    "strand": "UM"
+  },
+  "MT.K.CS.UM.3": {
+    "grade": "K",
+    "strand": "UM"
+  },
+  "MT.K.CS.UM.4": {
+    "grade": "K",
+    "strand": "UM"
+  },
+  "MT.K.CS.UM.5": {
+    "grade": "K",
+    "strand": "UM"
+  },
+  "MT.K.CS.GT.1": {
+    "grade": "K",
+    "strand": "GT"
+  },
+  "MT.K.CS.GT.2": {
+    "grade": "K",
+    "strand": "GT"
+  },
+  "MT.K.CS.GT.3": {
+    "grade": "K",
+    "strand": "GT"
+  },
+  "MT.K.CS.DH.1": {
+    "grade": "K",
+    "strand": "DH"
+  },
+  "MT.K.CS.DH.2": {
+    "grade": "K",
+    "strand": "DH"
+  },
+  "MT.1.CS.NS.1": {
+    "grade": "1",
+    "strand": "NS"
+  },
+  "MT.1.CS.NS.2": {
+    "grade": "1",
+    "strand": "NS"
+  },
+  "MT.1.CS.NS.3": {
+    "grade": "1",
+    "strand": "NS"
+  },
+  "MT.1.CS.NS.4": {
+    "grade": "1",
+    "strand": "NS"
+  },
+  "MT.1.CS.NS.5": {
+    "grade": "1",
+    "strand": "NS"
+  },
+  "MT.1.CS.UM.1": {
+    "grade": "1",
+    "strand": "UM"
+  },
+  "MT.1.CS.UM.2": {
+    "grade": "1",
+    "strand": "UM"
+  },
+  "MT.1.CS.UM.3": {
+    "grade": "1",
+    "strand": "UM"
+  },
+  "MT.1.CS.UM.4": {
+    "grade": "1",
+    "strand": "UM"
+  },
+  "MT.1.CS.UM.5": {
+    "grade": "1",
+    "strand": "UM"
+  },
+  "MT.1.CS.GT.1": {
+    "grade": "1",
+    "strand": "GT"
+  },
+  "MT.1.CS.GT.2": {
+    "grade": "1",
+    "strand": "GT"
+  },
+  "MT.1.CS.DH.1": {
+    "grade": "1",
+    "strand": "DH"
+  },
+  "MT.1.CS.DH.2": {
+    "grade": "1",
+    "strand": "DH"
+  },
+  "MT.2.CS.NS.1": {
+    "grade": "2",
+    "strand": "NS"
+  },
+  "MT.2.CS.NS.2": {
+    "grade": "2",
+    "strand": "NS"
+  },
+  "MT.2.CS.NS.3": {
+    "grade": "2",
+    "strand": "NS"
+  },
+  "MT.2.CS.NS.4": {
+    "grade": "2",
+    "strand": "NS"
+  },
+  "MT.2.CS.NS.5": {
+    "grade": "2",
+    "strand": "NS"
+  },
+  "MT.2.CS.NS.6": {
+    "grade": "2",
+    "strand": "NS"
+  },
+  "MT.2.CS.UM.1": {
+    "grade": "2",
+    "strand": "UM"
+  },
+  "MT.2.CS.UM.2": {
+    "grade": "2",
+    "strand": "UM"
+  },
+  "MT.2.CS.UM.3": {
+    "grade": "2",
+    "strand": "UM"
+  },
+  "MT.2.CS.UM.4": {
+    "grade": "2",
+    "strand": "UM"
+  },
+  "MT.2.CS.GT.1": {
+    "grade": "2",
+    "strand": "GT"
+  },
+  "MT.2.CS.GT.2": {
+    "grade": "2",
+    "strand": "GT"
+  },
+  "MT.2.CS.GT.3": {
+    "grade": "2",
+    "strand": "GT"
+  },
+  "MT.2.CS.GT.4": {
+    "grade": "2",
+    "strand": "GT"
+  },
+  "MT.2.CS.GT.5": {
+    "grade": "2",
+    "strand": "GT"
+  },
+  "MT.2.CS.DH.1": {
+    "grade": "2",
+    "strand": "DH"
+  },
+  "MT.2.CS.DH.2": {
+    "grade": "2",
+    "strand": "DH"
+  },
+  "MT.2.CS.DH.3": {
+    "grade": "2",
+    "strand": "DH"
+  },
+  "MT.3.CS.NS.1": {
+    "grade": "3",
+    "strand": "NS"
+  },
+  "MT.3.CS.NS.2": {
+    "grade": "3",
+    "strand": "NS"
+  },
+  "MT.3.CS.NS.3": {
+    "grade": "3",
+    "strand": "NS"
+  },
+  "MT.3.CS.NS.4": {
+    "grade": "3",
+    "strand": "NS"
+  },
+  "MT.3.CS.UM.1": {
+    "grade": "3",
+    "strand": "UM"
+  },
+  "MT.3.CS.UM.2": {
+    "grade": "3",
+    "strand": "UM"
+  },
+  "MT.3.CS.UM.3": {
+    "grade": "3",
+    "strand": "UM"
+  },
+  "MT.3.CS.UM.4": {
+    "grade": "3",
+    "strand": "UM"
+  },
+  "MT.3.CS.GT.1": {
+    "grade": "3",
+    "strand": "GT"
+  },
+  "MT.3.CS.GT.2": {
+    "grade": "3",
+    "strand": "GT"
+  },
+  "MT.3.CS.GT.3": {
+    "grade": "3",
+    "strand": "GT"
+  },
+  "MT.3.CS.GT.4": {
+    "grade": "3",
+    "strand": "GT"
+  },
+  "MT.3.CS.GT.5": {
+    "grade": "3",
+    "strand": "GT"
+  },
+  "MT.3.CS.DH.1": {
+    "grade": "3",
+    "strand": "DH"
+  },
+  "MT.3.CS.DH.2": {
+    "grade": "3",
+    "strand": "DH"
+  },
+  "MT.3.CS.DH.3": {
+    "grade": "3",
+    "strand": "DH"
+  },
+  "MT.4.CS.NS.1": {
+    "grade": "4",
+    "strand": "NS"
+  },
+  "MT.4.CS.NS.2": {
+    "grade": "4",
+    "strand": "NS"
+  },
+  "MT.4.CS.NS.3": {
+    "grade": "4",
+    "strand": "NS"
+  },
+  "MT.4.CS.NS.4": {
+    "grade": "4",
+    "strand": "NS"
+  },
+  "MT.4.CS.NS.5": {
+    "grade": "4",
+    "strand": "NS"
+  },
+  "MT.4.CS.NS.6": {
+    "grade": "4",
+    "strand": "NS"
+  },
+  "MT.4.CS.UM.1": {
+    "grade": "4",
+    "strand": "UM"
+  },
+  "MT.4.CS.UM.2": {
+    "grade": "4",
+    "strand": "UM"
+  },
+  "MT.4.CS.UM.3": {
+    "grade": "4",
+    "strand": "UM"
+  },
+  "MT.4.CS.UM.4": {
+    "grade": "4",
+    "strand": "UM"
+  },
+  "MT.4.CS.UM.5": {
+    "grade": "4",
+    "strand": "UM"
+  },
+  "MT.4.CS.UM.6": {
+    "grade": "4",
+    "strand": "UM"
+  },
+  "MT.4.CS.UM.7": {
+    "grade": "4",
+    "strand": "UM"
+  },
+  "MT.4.CS.GT.1": {
+    "grade": "4",
+    "strand": "GT"
+  },
+  "MT.4.CS.GT.2": {
+    "grade": "4",
+    "strand": "GT"
+  },
+  "MT.4.CS.GT.3": {
+    "grade": "4",
+    "strand": "GT"
+  },
+  "MT.4.CS.GT.4": {
+    "grade": "4",
+    "strand": "GT"
+  },
+  "MT.4.CS.GT.5": {
+    "grade": "4",
+    "strand": "GT"
+  },
+  "MT.4.CS.GT.6": {
+    "grade": "4",
+    "strand": "GT"
+  },
+  "MT.4.CS.GT.7": {
+    "grade": "4",
+    "strand": "GT"
+  },
+  "MT.4.CS.DH.1": {
+    "grade": "4",
+    "strand": "DH"
+  },
+  "MT.4.CS.DH.2": {
+    "grade": "4",
+    "strand": "DH"
+  },
+  "MT.4.CS.DH.3": {
+    "grade": "4",
+    "strand": "DH"
+  },
+  "MT.5.CS.NS.1": {
+    "grade": "5",
+    "strand": "NS"
+  },
+  "MT.5.CS.NS.2": {
+    "grade": "5",
+    "strand": "NS"
+  },
+  "MT.5.CS.NS.3": {
+    "grade": "5",
+    "strand": "NS"
+  },
+  "MT.5.CS.NS.4": {
+    "grade": "5",
+    "strand": "NS"
+  },
+  "MT.5.CS.NS.5": {
+    "grade": "5",
+    "strand": "NS"
+  },
+  "MT.5.CS.NS.6": {
+    "grade": "5",
+    "strand": "NS"
+  },
+  "MT.5.CS.NS.7": {
+    "grade": "5",
+    "strand": "NS"
+  },
+  "MT.5.CS.UM.1": {
+    "grade": "5",
+    "strand": "UM"
+  },
+  "MT.5.CS.UM.2": {
+    "grade": "5",
+    "strand": "UM"
+  },
+  "MT.5.CS.UM.3": {
+    "grade": "5",
+    "strand": "UM"
+  },
+  "MT.5.CS.UM.4": {
+    "grade": "5",
+    "strand": "UM"
+  },
+  "MT.5.CS.UM.5": {
+    "grade": "5",
+    "strand": "UM"
+  },
+  "MT.5.CS.UM.6": {
+    "grade": "5",
+    "strand": "UM"
+  },
+  "MT.5.CS.UM.7": {
+    "grade": "5",
+    "strand": "UM"
+  },
+  "MT.5.CS.UM.8": {
+    "grade": "5",
+    "strand": "UM"
+  },
+  "MT.5.CS.GT.1": {
+    "grade": "5",
+    "strand": "GT"
+  },
+  "MT.5.CS.GT.2": {
+    "grade": "5",
+    "strand": "GT"
+  },
+  "MT.5.CS.GT.3": {
+    "grade": "5",
+    "strand": "GT"
+  },
+  "MT.5.CS.GT.4": {
+    "grade": "5",
+    "strand": "GT"
+  },
+  "MT.5.CS.GT.5": {
+    "grade": "5",
+    "strand": "GT"
+  },
+  "MT.5.CS.GT.6": {
+    "grade": "5",
+    "strand": "GT"
+  },
+  "MT.5.CS.GT.7": {
+    "grade": "5",
+    "strand": "GT"
+  },
+  "MT.5.CS.GT.8": {
+    "grade": "5",
+    "strand": "GT"
+  },
+  "MT.5.CS.DH.1": {
+    "grade": "5",
+    "strand": "DH"
+  },
+  "MT.5.CS.DH.2": {
+    "grade": "5",
+    "strand": "DH"
+  },
+  "MT.5.CS.DH.3": {
+    "grade": "5",
+    "strand": "DH"
+  },
+  "MT.5.CS.DH.4": {
+    "grade": "5",
+    "strand": "DH"
+  },
+  "MT.6.CS.NS.1": {
+    "grade": "6",
+    "strand": "NS"
+  },
+  "MT.6.CS.NS.2": {
+    "grade": "6",
+    "strand": "NS"
+  },
+  "MT.6.CS.NS.3": {
+    "grade": "6",
+    "strand": "NS"
+  },
+  "MT.6.CS.NS.4": {
+    "grade": "6",
+    "strand": "NS"
+  },
+  "MT.6.CS.NS.5": {
+    "grade": "6",
+    "strand": "NS"
+  },
+  "MT.6.CS.NS.6": {
+    "grade": "6",
+    "strand": "NS"
+  },
+  "MT.6.CS.NS.7": {
+    "grade": "6",
+    "strand": "NS"
+  },
+  "MT.6.CS.NS.8": {
+    "grade": "6",
+    "strand": "NS"
+  },
+  "MT.6.CS.NS.9": {
+    "grade": "6",
+    "strand": "NS"
+  },
+  "MT.6.CS.NS.10": {
+    "grade": "6",
+    "strand": "NS"
+  },
+  "MT.6.CS.UM.1": {
+    "grade": "6",
+    "strand": "UM"
+  },
+  "MT.6.CS.UM.2": {
+    "grade": "6",
+    "strand": "UM"
+  },
+  "MT.6.CS.UM.3": {
+    "grade": "6",
+    "strand": "UM"
+  },
+  "MT.6.CS.UM.4": {
+    "grade": "6",
+    "strand": "UM"
+  },
+  "MT.6.CS.UM.5": {
+    "grade": "6",
+    "strand": "UM"
+  },
+  "MT.6.CS.UM.6": {
+    "grade": "6",
+    "strand": "UM"
+  },
+  "MT.6.CS.UM.7": {
+    "grade": "6",
+    "strand": "UM"
+  },
+  "MT.6.CS.UM.8": {
+    "grade": "6",
+    "strand": "UM"
+  },
+  "MT.6.CS.GT.1": {
+    "grade": "6",
+    "strand": "GT"
+  },
+  "MT.6.CS.GT.2": {
+    "grade": "6",
+    "strand": "GT"
+  },
+  "MT.6.CS.GT.3": {
+    "grade": "6",
+    "strand": "GT"
+  },
+  "MT.6.CS.GT.4": {
+    "grade": "6",
+    "strand": "GT"
+  },
+  "MT.6.CS.GT.5": {
+    "grade": "6",
+    "strand": "GT"
+  },
+  "MT.6.CS.GT.6": {
+    "grade": "6",
+    "strand": "GT"
+  },
+  "MT.6.CS.DH.1": {
+    "grade": "6",
+    "strand": "DH"
+  },
+  "MT.6.CS.DH.2": {
+    "grade": "6",
+    "strand": "DH"
+  },
+  "MT.6.CS.DH.3": {
+    "grade": "6",
+    "strand": "DH"
+  },
+  "MT.6.CS.DH.4": {
+    "grade": "6",
+    "strand": "DH"
+  }
+}

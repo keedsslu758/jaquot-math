@@ -1,0 +1,6 @@
+const fs=require("fs"), crypto=require("crypto");
+const {validate,version}=require("./core.cjs"), standards=require("./standards.json");
+const rows=[];function check(q,source,id){const issues=validate(q,standards);rows.push({source,id:String(id),content_hash:crypto.createHash("sha256").update(JSON.stringify(q)).digest("hex"),grade:q.grade??null,strand:q.strand??null,bloom_level:q.bloomLevel??q.level??null,standard:q.standard??null,issues,status:issues.some(i=>i.severity==="error")?"failed":issues.length?"needs_review":"passed"});}
+for(const f of ["core","visuals","standards","curriculum","gen-number-sense","gen-measurement","gen-geometry","gen-data"])require("../js/"+f+".js");
+const MM=globalThis.MM;for(const g of MM.GENERATORS)for(let seed=1;seed<=300;seed++){const q=g.make(MM.rng(seed*7919+g.id.length));check({...q,grade:g.grade,strand:g.strand,sub:g.sub,standard:g.standard},"generator",g.id+":"+seed);}
+const report={version,total:rows.length,failed:rows.filter(r=>r.status==="failed").length,needs_review:rows.filter(r=>r.status==="needs_review").length,rows};fs.writeFileSync("validation-report.json",JSON.stringify(report));console.log(JSON.stringify({total:report.total,failed:report.failed,needs_review:report.needs_review}));if(!rows.length||report.failed)process.exitCode=1;
