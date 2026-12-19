@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 22
       - run: npm test            # never publish broken questions
-      - run: mkdir _site && cp -r index.html css js _site/
+      - run: mkdir _site && cp -r index.html avatar-builder.js css js _site/ && test -s _site/avatar-builder.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
