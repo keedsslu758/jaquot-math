@@ -26,6 +26,6 @@ function validate(q,standards){
  }else add("review","answer-needs-review");
  // Performance-level limits require verified skill-specific mappings.
  add("review","performance-standard-review");
- return issues;
+ return issues.concat(require("./curriculum-rules.cjs").review(q));
 }
-module.exports={validate,levels,strands,subs,version:"1.0.0"};
+module.exports={validate,levels,strands,subs,version:"1.1.0"};
