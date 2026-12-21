@@ -12,6 +12,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
   <style>.top nav[hidden]{display:none}.screen form input{display:block;width:100%;max-width:420px;margin:12px 0;padding:12px;border:1px solid #c8dfc1;border-radius:10px;font:inherit}.screen form .btn{margin:8px 8px 8px 0}</style>
+<style>
+#app:has(.jacquot-welcome){max-width:1160px}
+.jacquot-welcome{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.jacquot-intro,.jacquot-welcome>.screen{padding:clamp(18px,3vw,32px);border-radius:24px;background:white;border:2px solid #c8dfc1;box-shadow:0 5px 0 #16653412;min-width:0}
+.jacquot-intro{border-top:7px solid #166534;background:linear-gradient(145deg,#fff,#f1fae9)}
+.jacquot-intro h1,.jacquot-welcome>.screen h1{color:#14532d}
+.jacquot-intro p{line-height:1.65}
+.jacquot-intro .jacquot-tagline{font:800 1.4rem var(--font-h);color:#166534}
+.jacquot-intro ul{list-style:none;padding:0;display:grid;gap:9px}
+.jacquot-intro li{padding:8px 12px;border-radius:12px;background:#e4f4dc}
+.jacquot-intro .jacquot-alignment{padding:14px;background:#e4f3ff;border-left:5px solid #2563eb;border-radius:10px}
+.jacquot-intro .jacquot-finish{color:#14532d;background:#fef3c7;border-left:5px solid #b91c1c;padding:12px;border-radius:10px;font-weight:800}
+.jacquot-welcome form input{max-width:none}
+@media(max-width:760px){.jacquot-welcome{grid-template-columns:1fr}.jacquot-welcome>.screen{grid-row:1}}
+</style>
 </head>
 <body>
   <a class="skip" href="#app">Skip to content</a>
@@ -41,7 +56,22 @@
   <script src="js/enhance.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/access.js"></script>
-  <script src="js/app.js?v=2"></script>
+  <script>
+(function(){
+'use strict';
+const account=window.MM.account, original=account.view;
+account.view=function(){
+ const form=original.apply(this,arguments);
+ if(account.active()||account.recovering())return form;
+ const root=document.createElement('div');root.className='jacquot-welcome';
+ const intro=document.createElement('article');intro.className='jacquot-intro';
+ intro.innerHTML=`<h1>Welcome to Jacquot Math! 🦜</h1><p class="jacquot-tagline">Learn. Practise. Master. Soar!</p><p>Jacquot Math is a fun and interactive online learning platform designed to help children ages 5–12 develop their mathematical skills, from Kindergarten to Grade 6.</p><p>Inspired by Saint Lucia’s national bird, the Jacquot, the platform takes students on an exciting mathematical learning adventure.</p><h2>Students can explore:</h2><ul><li>🎯 Interactive mathematics quizzes and practice activities.</li><li>🏝️ Saint Lucia-themed adventure maps.</li><li>📅 Daily challenges and learning activities.</li><li>😊 Personalised avatars and encouraging feedback.</li><li>⭐ Stars, scores and individual progress tracking.</li></ul><p class="jacquot-alignment">Learning activities are designed to align with the <strong>OECS Mathematics Curriculum, Content Standards and Learning Standards</strong>, covering the four main mathematics strands.</p><p>Jacquot Math aims to make mathematics enjoyable, build confidence, strengthen problem-solving skills and encourage children to learn independently at their own pace.</p><p>Whether at home or at school, every child has an opportunity to practise, improve and succeed.</p><p class="jacquot-finish">Spread your wings and soar to mathematical success!</p>`;
+ const heading=form.querySelector('h1');if(heading)heading.textContent='Sign in to start your adventure';
+ root.append(intro,form);return root;
+};
+})();
+</script>
+<script src="js/app.js?v=2"></script>
 <script src="avatar-builder.js?v=3" data-brand="Jacquot Math" data-storage="jacquot-avatar-v1"></script>
 </body>
 </html>
