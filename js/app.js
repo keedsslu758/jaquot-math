@@ -40,6 +40,7 @@
     document.body.dataset.grade = '';
     return h('section', { class: 'screen' },
       h('h1', { 'data-focus': true, tabindex: '-1', text: 'Learn. Practise. Master. Soar!' }),
+      h('a',{class:'btn',href:'#/mastery',text:'🎯 Mastery · 20 questions on one skill'}),
       MM.enhance.home(),
       h('p', { class: 'lead', text: 'Pick your grade to begin. There are four kinds of maths to explore in every grade.' }),
       h('div', { class: 'grade-grid' }, MM.GRADES.map((g) =>
@@ -62,24 +63,50 @@
     return h('section', { class: 'screen' },
       h('a', { class: 'back', href: '#/', text: '← All grades' }),
       h('h1', { 'data-focus': true, tabindex: '-1', text: `${g.id === 'K' ? 'Kindergarten' : 'Grade ' + g.id} · Age ${g.age}` }),
-      h('p', { class: 'lead', text: 'Choose what to practise. Each round has 10 questions.' }),
+      h('a',{class:'btn',href:'#/mastery/'+g.id,text:'🎯 Mastery · 20 questions on one skill'}),
+      h('p', { class: 'lead', text: 'Or choose a strand for 10 questions.' }),
       h('div', { class: 'strand-list' },
         MM.STRAND_ORDER.map((s) => card(s, MM.STRANDS[s].icon, MM.STRANDS[s].name, MM.STRANDS[s].blurb, 'c-' + MM.STRANDS[s].color)),
         card('MIX', '🦜', 'Mixed practice', 'A bit of everything, picked for you.', 'c-jacquot')));
   }
 
+  function masteryView(grade, strand) {
+    const g=gradeInfo(grade)||MM.GRADES[0];
+    const code=MM.STRAND_ORDER.includes(strand)?strand:'NS';
+    document.body.dataset.grade=g.id;
+    const runs=MM.store.load().runs;
+    const select=h('select',{'aria-label':'Choose grade',onchange:e=>{location.hash='#/mastery/'+e.target.value+'/'+code}},
+      MM.GRADES.map(x=>h('option',{value:x.id,selected:x.id===g.id,text:x.label})));
+    const topics=MM.mastery.topics.filter(t=>t.grade===g.id&&t.strand===code);
+    return h('section',{class:'screen'},
+      h('a',{class:'back',href:'#/',text:'← Home'}),
+      h('h1',{'data-focus':true,tabindex:'-1',text:'🎯 Mastery'}),
+      h('p',{class:'lead',text:'Choose a skill. All 20 questions will practise that skill.'}),
+      h('label',{},'Grade ',select),
+      h('div',{class:'quest-grid'},MM.STRAND_ORDER.map(s=>h('a',{class:'quest-tile',
+        href:'#/mastery/'+g.id+'/'+s,'aria-current':code===s?'page':null,
+        style:s===code?'background:#07594c;color:white':'',text:MM.STRANDS[s].icon+' '+MM.STRANDS[s].short}))),
+      h('h2',{text:MM.STRANDS[code].name}),
+      h('div',{class:'strand-list'},topics.map(t=>{
+        const run=runs['mastery|'+t.id];
+        return h('a',{class:'quest-tile',style:'justify-content:space-between;gap:12px;text-align:left',href:'#/mastery/'+g.id+'/'+code+'/'+t.id},
+          h('span',{},t.title,run?h('small',{style:'display:block',text:'Best '+run.best+'/20 · Last '+run.last+'/20'}):null),
+          h('span',{text:'▶','aria-hidden':'true'}));
+      })));
+  }
+
   // ---------- quiz ----------
-  function playView(gradeId, strandKey, mode) {
+  function playView(gradeId, strandKey, mode, topic) {
     const g = gradeInfo(gradeId);
     if (!g || !(strandKey === 'MIX' || MM.STRANDS[strandKey])) return show(homeView());
     document.body.dataset.grade = g.id;
     const stats = MM.store.load().standards;
     const daily = mode === 'daily'; const day = new Date().toISOString().slice(0,10); let seed = Array.from(day+g.id).reduce((a,c)=>Math.imul(a,31)+c.charCodeAt(0)|0,0); const random = daily ? ()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296 : Math.random;
-    const st = { questions: MM.makeQuiz(g.id, strandKey, daily?5:QUIZ_LENGTH, random, stats, daily?null:mode), i: 0, score: 0, missed: [], locked: false };
+    const st = { topic, questions: topic ? MM.mastery.build(topic) : MM.makeQuiz(g.id, strandKey, daily?5:QUIZ_LENGTH, random, stats, daily?null:mode), i: 0, score: 0, missed: [], locked: false };
     const strandName = strandKey === 'MIX' ? 'Mixed practice' : MM.STRANDS[strandKey].name;
     const accent = strandKey === 'MIX' ? 'c-jacquot' : 'c-' + MM.STRANDS[strandKey].color;
     const root = h('section', { class: `screen quiz ${accent}` });
-    show(root, strandName);
+    show(root, topic?'Mastery · '+topic.title:strandName);
 
     function render() {
       const item = st.questions[st.i], total = st.questions.length;
@@ -99,8 +126,8 @@
         feedback, next);
       const bar = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': st.i, 'aria-label': 'Question progress' }, h('span', { style: `width:${(st.i / total) * 100}%` }));
       root.replaceChildren(
-        h('div', { class: 'qtop' }, h('a', { class: 'back', href: `#/grade/${g.id}`, text: '✕ Stop' }), h('span', { class: 'qcount', text: `Question ${st.i + 1} of ${total}` }), h('span', { class: 'score', text: `🦜 ${st.score}` })),
-        bar, card);
+        h('div', { class: 'qtop' }, h('a', { class: 'back', href: topic ? '#/mastery/'+g.id+'/'+strandKey : `#/grade/${g.id}`, text: '✕ Stop' }), h('span', { class: 'qcount', text: `Question ${st.i + 1} of ${total}` }), h('span', { class: 'score', text: `🦜 ${st.score}` })),
+        bar, ...(topic?[h('strong',{text:'🎯 '+topic.title})]:[]), card);
       st.ui = { buttons, feedback, next, item };
       st.locked = false;
       prompt.focus({ preventScroll: true });
@@ -122,7 +149,8 @@ window.dispatchEvent(new CustomEvent("mq:avatar-react",{detail:{type:ok?"correct
     }
     function advance() { if (st.i + 1 < st.questions.length) { st.i++; render(); } else finish(); }
     function finish() {
-      MM.store.finishRun(g.id, strandKey, st.score, st.questions.length);
+      if(topic) MM.account.record({kind:'round',grade:g.id,strand:strandKey,score:st.score,out_of:20,mastery_topic:topic.id});
+      else MM.store.finishRun(g.id, strandKey, st.score, st.questions.length);
       root.replaceChildren(resultsView(g, strandKey, st)); window.scrollTo(0, 0); root.querySelector('[data-focus]').focus({ preventScroll: true });
     }
     // number keys pick an answer, Enter / Space goes on
@@ -139,13 +167,14 @@ window.dispatchEvent(new CustomEvent("mq:avatar-react",{detail:{type:ok?"correct
     const msg = n === 3 ? 'Amazing work!' : n === 2 ? 'Great effort!' : n === 1 ? 'Good try! Keep going.' : 'Practice makes progress. Try again!';
     return h('div', { class: 'results' },
       h('h1', { 'data-focus': true, tabindex: '-1', text: msg }),
+      st.topic?h('h2',{text:st.topic.title}):null,
       h('div', { class: 'bigstars', 'aria-label': `${n} out of 3 stars`, text: stars(n) }),
       h('p', { class: 'lead', text: `You scored ${st.score} out of ${total}.` }),
       h('div', { class: 'actions' },
-        h('a', { class: 'btn', href: `#/play/${g.id}/${strandKey}`, onclick: () => setTimeout(route, 0), text: '↻ Play again' }),
-        h('a', { class: 'btn alt', href: `#/grade/${g.id}`, text: 'Choose something else' })),
+        h('a', { class: 'btn', href: st.topic?location.hash:`#/play/${g.id}/${strandKey}`, onclick: e=>{if(st.topic){e.preventDefault();route()}else setTimeout(route,0)}, text: st.topic?'↻ Practise this skill again':'↻ Play again' }),
+        h('a', { class: 'btn alt', href: st.topic?'#/mastery/'+g.id+'/'+strandKey:`#/grade/${g.id}`, text: st.topic?'Choose another skill':'Choose something else' })),
       st.missed.length ? h('div', { class: 'card review' }, h('h2', { text: 'Let’s look at these again' }),
-        h('ul', {}, st.missed.map((m) => h('li', {}, rich(h('span', { class: 'rq' }), m.prompt), h('span', { class: 'ra' }, 'Answer: ', rich(h('b'), m.choices[m.answer])))))) : h('p', { class: 'hint', text: 'You answered every question correctly! 🌟' }));
+        h('ul', {}, st.missed.map((m) => h('li', {}, rich(h('span', { class: 'rq' }), m.prompt), st.topic&&m.visual?h('div',{class:'visual',html:m.visual}):null, h('span', { class: 'ra' }, 'Answer: ', rich(h('b'), m.choices[m.answer])))))) : h('p', { class: 'hint', text: 'You answered every question correctly! 🌟' }));
   }
 
   // ---------- progress ----------
@@ -188,6 +217,11 @@ window.dispatchEvent(new CustomEvent("mq:avatar-react",{detail:{type:ok?"correct
     if (['adventure','dashboard','learn','daily','subscription'].includes(parts[0])) return show(MM.enhance[parts[0]](), 'Jacquot Math');
     if (parts[0] === 'admin' && MM.account.isAdmin()) return show(MM.admin.view(), 'Administrator');
     if (parts[0] === 'account') return show(MM.account.view(), 'My account');
+    if (parts[0] === 'mastery') {
+      const topic=MM.mastery.topics.find(t=>t.grade===parts[1]&&t.strand===parts[2]&&t.id===parts[3]);
+      if(topic)return playView(topic.grade,topic.strand,null,topic);
+      return show(masteryView(parts[1],parts[2]),'Mastery');
+    }
     if (parts[0] === 'grade') return show(gradeView(parts[1]), 'Grade ' + parts[1]);
     if (parts[0] === 'play') return playView(parts[1], parts[2], parts[3] ? decodeURIComponent(parts[3]) : null);
     if (parts[0] === 'progress') return show(progressView(), 'My progress');
@@ -198,3 +232,4 @@ window.dispatchEvent(new CustomEvent("mq:avatar-react",{detail:{type:ok?"correct
   window.addEventListener('jacquot-account', () => { if (!location.hash.startsWith('#/play/')) route(); else location.hash = '#/'; });
   route();
 })();
+

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <style>#admin-link[hidden]{display:none!important}.top nav[hidden]{display:none}.screen form input{display:block;width:100%;max-width:420px;margin:12px 0;padding:12px;border:1px solid #c8dfc1;border-radius:10px;font:inherit}.screen form .btn{margin:8px 8px 8px 0}</style>
+  <style>.top,.top nav{flex-wrap:wrap}.top nav:not([hidden]){display:flex;gap:6px}.visual{justify-content:safe center}.visual svg.vis{display:block;margin:auto}#admin-link[hidden]{display:none!important}.top nav[hidden]{display:none}.screen form input{display:block;width:100%;max-width:420px;margin:12px 0;padding:12px;border:1px solid #c8dfc1;border-radius:10px;font:inherit}.screen form .btn{margin:8px 8px 8px 0}</style>
 <style>
 #app:has(.jacquot-welcome){max-width:1160px}
 .jacquot-welcome{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -51,8 +51,9 @@
   <script src="js/gen-geometry.js"></script>
   <script src="js/gen-data.js"></script>
   <script src="js/quiz.js"></script>
+  <script src="js/mastery.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-  <script src="js/account.js?v=20270101"></script>
+  <script src="js/account.js?v=mastery1"></script>
   <script src="js/enhance.js?v=20270101"></script>
   <script src="js/admin.js?v=20270101b"></script>
   <script src="js/access.js?v=20270101"></script>
@@ -71,8 +72,9 @@ account.view=function(){
 };
 })();
 </script>
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=mastery1"></script>
 <script src="avatar-builder.js?v=3" data-brand="Jacquot Math" data-storage="jacquot-avatar-v1"></script>
 </body>
 </html>
+
 
