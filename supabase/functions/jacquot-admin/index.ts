@@ -31,6 +31,29 @@ if(body.action==="settings"){
  const r=await settings.update({notice:body.notice.trim(),pilot:body.pilot,maintenance:body.maintenance}).eq("id",true).select().single();
  return r.error?reply({error:"Settings failed"},500):reply(r.data);
 }
+if(body.action==="blocks"){
+ const emails=[];
+ for(let start=0;;start+=500){
+  const r=await db.from("jm_registration_blocks").select("email").order("email").range(start,start+499);
+  if(r.error)throw r.error;
+  emails.push(...r.data.map(x=>x.email));
+  if(r.data.length<500)break;
+ }
+ return reply({emails});
+}
+if(["block","unblock"].includes(body.action)){
+ const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||email===user.email.toLowerCase())return reply({error:"Choose a valid non-admin email"},400);
+ const blocks=db.from("jm_registration_blocks");
+ const r=body.action==="block"?await blocks.insert({email}):await blocks.delete().eq("email",email);
+ return r.error?reply({error:"Check the block list and try again"},409):reply({ok:true});
+}
+if(body.action==="archive_all"){
+ if(body.confirm!=="ARCHIVE ALL")return reply({error:"Confirmation required"},400);
+ const now=new Date().toISOString();
+ const r=await db.from("access_entitlements").update({archive_after:now},{count:"exact"}).eq("revoked",true).gt("archive_after",now).neq("user_id",user.id);
+ return r.error?reply({error:"Archive failed"},500):reply({count:r.count});
+}
 if(body.action==="directory"){
  const page=body.page;
  if(!Number.isSafeInteger(page)||page<1)return reply({error:"Invalid page"},400);
@@ -39,9 +62,9 @@ if(body.action==="directory"){
  const users=data.users.filter(u=>u.id!==user.id);
  const s=await settings.select().single();
  const ids=users.map(u=>u.id);
- const rows=ids.length?await db.from("access_entitlements").select("user_id,plan,expires_at,revoked").in("user_id",ids):{data:[],error:null};
+ const rows=ids.length?await db.from("access_entitlements").select("user_id,plan,expires_at,revoked,revoked_at,archive_after").in("user_id",ids):{data:[],error:null};
  if(rows.error||s.error)throw Error();
- return reply({more:!!data.nextPage,settings:s.data,accounts:users.map(u=>({id:u.id,email:u.email,confirmed:!!u.email_confirmed_at,last:u.last_sign_in_at,...rows.data?.find(e=>e.user_id===u.id)}))});
+ return reply({asOf:Date.now(),more:!!data.nextPage,settings:s.data,accounts:users.map(u=>({id:u.id,email:u.email,confirmed:!!u.email_confirmed_at,last:u.last_sign_in_at,...rows.data?.find(e=>e.user_id===u.id)}))});
 }
 if(body.action==="list"){
  const r=await db.from("access_entitlements").select("*").limit(200);
@@ -66,6 +89,26 @@ const table=db.from("access_entitlements");
 const {data:old,error:lookup}=await table.select("*").eq("user_id",id).maybeSingle();
 if(lookup)throw lookup;
 const now=Date.now();
+if(["archive","unarchive","delete"].includes(body.action)){
+ if(!old?.revoked||!old.archive_after||old.archive_after!==body.version)return reply({error:"Refresh the revoked accounts list"},409);
+ const archived=Date.parse(old.archive_after)<=now;
+ const update=v=>table.update(v).eq("user_id",id).eq("revoked",true).eq("archive_after",old.archive_after);
+ if(body.action==="delete"){
+  if(body.confirm!=="DELETE "+id||!target.email||target.email!==body.email)return reply({error:"Confirm the selected account"},400);
+  const stamp=new Date(now).toISOString();
+  const lock=await update({deletion_started:stamp}).or("deletion_started.is.null,deletion_started.lt."+new Date(now-300000).toISOString()).select().single();
+  if(lock.error||!lock.data)return reply({error:"Account changed or deletion already pending"},409);
+  const result=await db.auth.admin.deleteUser(id);
+  if(result.error){
+   await db.from("access_entitlements").update({deletion_started:null}).eq("user_id",id).eq("deletion_started",stamp);
+   return reply({error:"Deletion failed. Refresh the list."},500);
+  }
+  return reply({ok:true});
+ }
+ if(archived!==(body.action==="unarchive"))return reply({error:"Refresh the list"},409);
+ const r=await update({archive_after:new Date(now+(archived?30*86400000:0)).toISOString()}).select().single();
+ return r.error?reply({error:"Refresh the list"},409):reply(r.data);
+}
 let change;
 if(body.action==="revoke"){
  change=old?{revoked:true}:{plan:"premium",expires_at:new Date(now).toISOString(),revoked:true};
